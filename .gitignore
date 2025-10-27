@@ -1,0 +1,48 @@
+# =========================
+# 🐍 Python / Django
+# =========================
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.log
+db.sqlite3
+*.pot
+*.mo
+.env
+.env.*
+venv/
+.venv/
+Pipfile
+Pipfile.lock
+migrations/__pycache__/
+media/
+staticfiles/
+*.bak
+
+# =========================
+# 🧰 General system / IDE files
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# =========================
+# 🐳 Docker (if you use it)
+# =========================
+*.pid
+*.sock
+*.tar
+*.tmp
+docker-compose.override.yml
+
+# =========================
+# 🔐 Security (optional)
+# =========================
+# Don’t track local secrets or tokens
+secrets.json
+*.pem

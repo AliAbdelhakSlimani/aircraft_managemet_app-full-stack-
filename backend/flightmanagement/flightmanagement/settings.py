@@ -45,16 +45,17 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "corsheaders.middleware.CorsMiddleware",
+    
 ]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",  # your Next.js dev server
-]
+]#For production, replace localhost:3000 with your deployed Next.js domain (e.g., https://your-nextjs-app.com).
 
 ROOT_URLCONF = 'flightmanagement.urls'
 
@@ -106,8 +107,10 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
+AUTH_USER_MODEL = 'api.Client' 
 
 LANGUAGE_CODE = 'en-us'
 
