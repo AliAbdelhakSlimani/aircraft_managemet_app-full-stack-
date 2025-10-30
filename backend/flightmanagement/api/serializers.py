@@ -13,12 +13,12 @@ class ClientSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         image = validated_data.pop('image', None) if not request else request.FILES.get('image')
         user = Client(
-            username=validated_data.get('username', ''),  # Ensure username is provided or defaulted
+            username=validated_data.get('username', ' '),  # Ensure username is provided or defaulted
             email=validated_data.get('email', ''),  # Match request 'email'
             name=validated_data.get('Name', ''),  # Match request key
             last_name=validated_data.get('LastName', ''),  # Match request key
             phone_number=validated_data.get('PhoneNumber'),  # Map to phone_number
-            sexe=validated_data.get('sexe', 'M'),
+            sexe=validated_data.get('sexe', ''),  # Match request key
         )
         user.set_password(validated_data['password'])
         if image:

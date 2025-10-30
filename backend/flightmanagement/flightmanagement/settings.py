@@ -54,7 +54,8 @@ MIDDLEWARE = [
     
 ]
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # your Next.js dev server
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",  # your Next.js dev server
 ]#For production, replace localhost:3000 with your deployed Next.js domain (e.g., https://your-nextjs-app.com).
 
 ROOT_URLCONF = 'flightmanagement.urls'

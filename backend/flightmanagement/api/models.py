@@ -8,11 +8,12 @@ from .enumerations import sexe
 class Client(AbstractUser):
     name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
+    username = models.CharField(max_length=150, unique=True)  # Ensure username is unique
     phone_number = models.IntegerField(null=True, blank=True)  # Renamed for consistency
     email = models.EmailField(unique=True)  # Renamed from Email to email to avoid conflict
     registration = models.DateTimeField(auto_now_add=True)
     image = models.ImageField(upload_to='profile_images/', )
-    sexe = models.CharField(choices=sexe.choices, max_length=1)
+    sexe = models.CharField(choices=sexe.choices, max_length=10)
 
     def save(self, *args, **kwargs):
         
