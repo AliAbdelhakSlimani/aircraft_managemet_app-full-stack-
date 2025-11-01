@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,7 +24,7 @@ SECRET_KEY = 'django-insecure-_7&7qc4gj-!wcbtv))^i4qopgm4gdg$+jmqa5@v6+t#&o@cn$q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+#ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -40,8 +39,23 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'api',
+    'rest_framework_simplejwt'
 ]
-
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+}
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=24),  # 24h expiry
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': False,
+    'BLACKLIST_AFTER_ROTATION': False,
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,  # uses your project secret key
+    'AUTH_HEADER_TYPES': ('Bearer',),  # frontend sends "Authorization: Bearer <token>"
+}
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -53,10 +67,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     
 ]
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # your Next.js dev server
-]#For production, replace localhost:3000 with your deployed Next.js domain (e.g., https://your-nextjs-app.com).
-
+#CORS_ALLOWED_ORIGINS = [
+#    "http://localhost:3000",  # your Next.js dev server
+#]#For production, replace localhost:3000 with your deployed Next.js domain (e.g., https://your-nextjs-app.com).
+CORS_ALLOW_ALL_ORIGINS = True
 ROOT_URLCONF = 'flightmanagement.urls'
 
 TEMPLATES = [
@@ -86,6 +100,7 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
 
 
 # Password validation
