@@ -4,4 +4,3 @@ class sexe(models.TextChoices):
     Male = "male"
     Female = "female"
     Other = "other"
-    

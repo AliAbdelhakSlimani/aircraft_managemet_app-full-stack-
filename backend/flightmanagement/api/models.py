@@ -13,10 +13,11 @@ class Client(AbstractUser):
     email = models.EmailField(unique=True)  # Renamed from Email to email to avoid conflict
     registration = models.DateTimeField(auto_now_add=True)
     image = models.ImageField(upload_to='profile_images/', )
-    sexe = models.CharField(choices=sexe.choices, max_length=10)
+    sexe = models.CharField(choices=sexe.choices, max_length=1)
 
     def save(self, *args, **kwargs):
         
         if self.password and not self.password.startswith(('pbkdf2_sha256$', 'argon2$', 'bcrypt$')):
             self.set_password(self.password)
         super().save(*args, **kwargs)
+
