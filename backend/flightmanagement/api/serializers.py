@@ -16,9 +16,9 @@ class ClientSerializer(serializers.ModelSerializer):
         user = Client(
             username=validated_data.get('username', ''),  # Ensure username is provided or defaulted
             email=validated_data.get('email', ''),  # Match request 'email'
-            name=validated_data.get('Name', ''),  # Match request key
-            last_name=validated_data.get('LastName', ''),  # Match request key
-            phone_number=validated_data.get('PhoneNumber'),  # Map to phone_number
+            first_name=validated_data.get('first_name', ''),  # Map to first_name
+            last_name=validated_data.get('last_name', ''),  # Map to last_name
+            phone_number=validated_data.get('phone_number'),  # Map to phone_number
             sexe=validated_data.get('sexe', 'M'),
         )
         user.set_password(validated_data['password'])
