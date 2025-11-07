@@ -9,8 +9,7 @@ from datetime import datetime
 from django.utils import timezone
 from .tokens import CustomAccessToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-
+from .serializers import CustomTokenObtainPairSerializer
 #from django.contrib.auth import authenticate , login
 # Create your views here.
 
@@ -61,13 +60,6 @@ class LoginAPIView(APIView):
             'user': ClientSerializer(user).data
         })
 
-class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Standard JWT Login with refresh tokens and role added."""
-
-    def validate(self, attrs):
-        data = super().validate(attrs)
-        data['role'] = "Normal_user"
-        return data
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer

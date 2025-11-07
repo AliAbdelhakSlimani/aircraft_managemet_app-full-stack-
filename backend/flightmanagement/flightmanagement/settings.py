@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'api',
-    'rest_framework_simplejwt'
+    'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
 ]
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
@@ -50,11 +51,11 @@ from datetime import timedelta
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(hours=24),  # 24h expiry
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
-    'ROTATE_REFRESH_TOKENS': False,
-    'BLACKLIST_AFTER_ROTATION': False,
+    'ROTATE_REFRESH_TOKENS':True, # ligne hedha noksed bih annou waket naayet ll token/refresh w token refresh taayetlill classe el predefinie trajaali l token access jdid w token refresh jdid
+    'BLACKLIST_AFTER_ROTATION': True,
     'ALGORITHM': 'HS256',
-    'SIGNING_KEY': SECRET_KEY,  # uses your project secret key
-    'AUTH_HEADER_TYPES': ('Bearer',),  # frontend sends "Authorization: Bearer <token>"
+    'SIGNING_KEY': SECRET_KEY,  # kif a secret key elli aandi ye sayf ye bhim
+    'AUTH_HEADER_TYPES': ('Bearer',),  # lahne ye sayf bsh tabeethli e token sous cette format "Authorization: Bearer <token>"
 }
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -66,6 +67,11 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     
+]
+# settings.py
+AUTHENTICATION_BACKENDS = [
+    'api.backends.EmailModelBackend',  # Our custom backend
+    'django.contrib.auth.backends.ModelBackend', # Default backend
 ]
 #CORS_ALLOWED_ORIGINS = [
 #    "http://localhost:3000",  # your Next.js dev server
