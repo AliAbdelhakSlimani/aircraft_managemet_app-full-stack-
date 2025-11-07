@@ -36,3 +36,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'password': attrs.get('password')
         }
         return super().validate(credentials)
+    def get_token(cls ,user):
+        token=super().get_token(user)
+        token.access_token['role']="Normal_user"
+        return token
