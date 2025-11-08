@@ -59,7 +59,5 @@ class LoginAPIView(APIView):
             'expires_in': 24 * 60 * 60,
             'user': ClientSerializer(user).data
         })
-
-
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
