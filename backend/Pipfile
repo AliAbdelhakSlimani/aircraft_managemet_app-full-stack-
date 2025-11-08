@@ -8,6 +8,9 @@ django-allauth = "*"
 django-cors-headers = "*"
 requests = "*"
 cryptography = "*"
+rest-framework-simplejwt = "*"
+djangorestframework = "*"
+djangorestframework-simplejwt = "*"
 
 [dev-packages]
 
