@@ -28,8 +28,9 @@ class ClientSerializer(serializers.ModelSerializer):
         user.save()
         return user
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Standard JWT Login with refresh tokens and role added."""
     username_field = Client.EMAIL_FIELD
+    #hedhi leyya ena juste njarreb beha f fazet aw bsh nhotha f commentaire
+    """
     def validate(self, attrs):
         data = super().validate(attrs)
 
@@ -45,4 +46,4 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return {
             'access': str(object_access),
             'refresh': str(object_refresh),
-}
+}"""
