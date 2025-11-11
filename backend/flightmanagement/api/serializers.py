@@ -1,7 +1,8 @@
 from rest_framework import serializers
 from .models import Client
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer,TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken,AccessToken
+
 class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
@@ -15,7 +16,7 @@ class ClientSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         image = validated_data.pop('image', None) if not request else request.FILES.get('image')
         user = Client(
-            username=validated_data.get('username', ''),  # Ensure username is provided or defaulted
+            username=validated_data.get('username', ' '),  # Ensure username is provided or defaulted
             email=validated_data.get('email', ''),  # Match request 'email'
             first_name=validated_data.get('first_name', ''),  # Map to first_name
             last_name=validated_data.get('last_name', ''),  # Map to last_name
@@ -47,3 +48,4 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'access': str(object_access),
             'refresh': str(object_refresh),
 }"""
+#class CustomTokenRefreshSerializer(TokenRefreshSerializer):
