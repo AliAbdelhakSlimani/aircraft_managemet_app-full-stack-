@@ -1,11 +1,12 @@
 from rest_framework import serializers
 from .models import Client
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer,TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken,AccessToken
+
 class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
-        fields = '__all__'  # Includes username, email from AbstractUser
+        fields = '__all__'  
         extra_kwargs = {
             'email': {'required': True},  # Use 'email' to match AbstractUser
             'password': {'write_only': True, 'required': True},
@@ -28,8 +29,9 @@ class ClientSerializer(serializers.ModelSerializer):
         user.save()
         return user
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Standard JWT Login with refresh tokens and role added."""
     username_field = Client.EMAIL_FIELD
+    #hedhi leyya ena juste njarreb beha f fazet aw bsh nhotha f commentaire
+    """
     def validate(self, attrs):
         data = super().validate(attrs)
 
@@ -45,4 +47,4 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return {
             'access': str(object_access),
             'refresh': str(object_refresh),
-}
+}"""

@@ -1,0 +1,20 @@
+djangorestframework_simplejwt documentation :https://django-rest-framework-simplejwt.readthedocs.io/en/latest/getting_started.html
+github_useful_file describes the workflow of a jwt token : https://github.com/TheProtonGuy/Django-Rest-Framework-JWT-Authentication/blob/main/readme.md
+source of jwt token info :https://medium.com/@almaswebconsulting/json-web-token-everything-you-need-to-know-about-it-9273da6aa3cc
+video describes the simple jwt : https://www.youtube.com/watch?v=RZ5UO7chzfs&t=40s
+activate and disactivate th virtual environement :
+	activate : pipenv shell
+	desactivate :exit
+the full course to implement the jwt token with drf : https://simpleisbetterthancomplex.com/tutorial/2018/12/19/how-to-use-jwt-authentication-with-django-rest-framework.html
+video course the best to understand jwt : https://www.youtube.com/watch?v=RZ5UO7chzfs
+1ére étape:
+ lorsque le user fait la connexion la premiére fois alors le serveur fait la verification de ces coordonnées et l'envoie une acces et refresh token
+ si l'acceess token expire alors une requete depuis le frontend s'envoie au /refresh qui renvoie une new access token et new refresh token
+ acces token: est pour permettre a le user de s'authentifier lorsque il essaie de demander ou de entrer a un protected route (path)
+ refresh_token:used to ensure the resend of an access token
+ lets englobe all the workflow of an jwt token(go check the github link uw ill find the .md file explains all the process):
+    in a microservice achitecture we have the authentification is in a specefic server and all the ressources are in another server so when
+ 	we do the login for the first time so an access token is sent to the user with the refresh token and when this user wants to acces a
+ 	specefic ressource in the ressource server so he must send an url that contains the access token to ensure the authentification directly
+ 	from the ressource server and do not go make authentification in othet server and go for the ressource in another server it takes so much
+ 	time with so much risques of attaques because there is an additional url  
