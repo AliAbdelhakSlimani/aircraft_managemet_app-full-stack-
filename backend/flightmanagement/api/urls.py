@@ -4,7 +4,7 @@ from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomToke
 
 urlpatterns = [
     path("ajouter_user/" , add_a_user),
-    path('login/', LoginAPIView.as_view(), name='manual-login'),
+    path('login/', LoginAPIView.as_view(), name='manual-login'), #pour moi pour comprendre 
     path('token/',CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', CustomTokenRefreshView.as_view(), name='token_refresh'),
 ]

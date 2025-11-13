@@ -6,7 +6,7 @@ from rest_framework_simplejwt.tokens import RefreshToken,AccessToken
 class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
-        fields = '__all__'  # Includes username, email from AbstractUser
+        fields = '__all__'  
         extra_kwargs = {
             'email': {'required': True},  # Use 'email' to match AbstractUser
             'password': {'write_only': True, 'required': True},
@@ -48,4 +48,3 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'access': str(object_access),
             'refresh': str(object_refresh),
 }"""
-#class CustomTokenRefreshSerializer(TokenRefreshSerializer):
