@@ -29,9 +29,10 @@ def add_a_user(request):
         except :
             info.save()
             return Response({"status":status.HTTP_201_CREATED, "user" : info.data},status=status.HTTP_201_CREATED)
-            
     else :
-        return Response(info.errors)
+        #lahne juste aala ajoutit el 400 khater el lahne tnajjem tabeethli des données ghaltin walla zeda f fazert annou ykoun user mawjoud
+        
+        return Response(info.errors,status=status.HTTP_400_BAD_REQUEST)
 
 class LoginAPIView(APIView):
     """Login that returns a 24h token + role info (custom version)."""
