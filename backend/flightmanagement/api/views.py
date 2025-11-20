@@ -1,5 +1,5 @@
 from tokenize import TokenError
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404
 import jwt
 from rest_framework.decorators import api_view ,APIView,permission_classes
 from rest_framework.permissions import AllowAny
@@ -14,6 +14,8 @@ from .tokens import CustomAccessToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .serializers import CustomTokenObtainPairSerializer 
 from rest_framework_simplejwt.tokens import AccessToken,RefreshToken
+import os
+import base64
 #from django.contrib.auth import authenticate , login
 # Create your views here.
 
@@ -149,3 +151,33 @@ class CustomTokenRefreshView(TokenRefreshView):
                 return responsevar
         except Exception as e :
             Response({"detail":str(e)},status=status.HTTP_401_UNAUTHORIZED)
+@api_view(["GET"])
+def profile(request):
+    token=request.COOKIES.get("access_token")
+    if(token==None):
+        return Response({"error": "Access Token not found in cookies."}, status=status.HTTP_401_UNAUTHORIZED)
+    try : 
+        access_token_data = AccessToken(token)
+        access_token_data.verify()
+    except Exception as e:
+        return Response({"error":"Access TOken is not valid"},status=status.HTTP_401_UNAUTHORIZED)
+    try :
+        #juste hattitha lenna bsh ncheki annou zeda waket e table matkounesh mawjouda yrajjaa erreur
+        user = get_object_or_404(Client,pk=access_token_data.payload["user_id"])
+    except Exception as e:
+        return Response({"error": "server error","detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    data1=ClientSerializer(user)
+    data1=data1.data
+    #bel boucle hedhi juste baddelt el / ll \\ fel path mtee el image elli msajjel fel bd aala khater el path de directory elli jebtou b os.getcwd() les separateurs houma \\
+    path_to_image=""
+    for i in data1["image"]:
+        if(i=="/"):
+            path_to_image+="\\"
+        else :
+            path_to_image+=i
+        
+    if(os.path.exists(os.getcwd()+path_to_image)):
+        image = open(os.getcwd()+path_to_image,"rb").read()
+        data1["image"]="data:image/jpeg;base64,"+base64.b64encode(image).decode("utf-8")
+    
+    return Response({"data":data1},status=status.HTTP_200_OK)

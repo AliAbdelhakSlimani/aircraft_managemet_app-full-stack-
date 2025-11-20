@@ -10,7 +10,6 @@ class EmailModelBackend(ModelBackend):
             user = Client.objects.get(email=email)
         except Client.DoesNotExist:
             return None  # User not found
-
         # If we found a user, check the password
         if user.check_password(password) :
             return user # Authentication successful
