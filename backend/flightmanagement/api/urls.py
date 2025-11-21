@@ -1,6 +1,6 @@
 from .models import Client
 from django.urls import path
-from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomTokenRefreshView,profile
+from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomTokenRefreshView,profile,modifier_profile
 
 urlpatterns = [
     path("ajouter_user/" , add_a_user),
@@ -8,4 +8,5 @@ urlpatterns = [
     path('token/',CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', CustomTokenRefreshView.as_view(), name='token_refresh'),
     path("profile/",profile),
+    path("modifier_user/",modifier_profile),
 ]

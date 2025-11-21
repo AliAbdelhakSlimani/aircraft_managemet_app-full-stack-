@@ -182,3 +182,82 @@ def profile(request):
         data1["image"]="data:image/jpeg;base64,"+base64.b64encode(image).decode("utf-8")
     
     return Response({"data":data1},status=status.HTTP_200_OK)
+@api_view(["PATCH"])
+def modifier_profile(request):
+    token=request.COOKIES.get("access_token")
+    if(token==None):
+        return Response({"error": "Access Token not found in cookies."}, status=status.HTTP_401_UNAUTHORIZED)
+    else:
+        try :
+            access_token_data = AccessToken(token)
+            access_token_data.verify()
+        except TokenError as e:
+            return Response({"error":"access token is not valid"},status=status.HTTP_401_UNAUTHORIZED)
+        user=get_object_or_404(Client,pk=access_token_data.payload["user_id"])
+        
+        updated=[]#liste des updated fields
+        try :
+            if(user.first_name!=request.data["first_name"]):
+                user.first_name=request.data["first_name"]
+                updated.append("first_name")
+        except Exception as e:
+            print("user first name not found")
+        try:
+            if(user.last_name!=request.data["last_name"]):
+                user.last_name=request.data["last_name"]
+                updated.append("last_name")
+        except Exception as e:
+            print("user last name not found")
+        try:    
+            if(user.phone_number!=request.data["phone_number"]):
+                user.phone_number=request.data["phone_number"]
+                updated.append("phone_number")
+        except Exception as e:
+            print("user phone number not found")
+        try:   
+            if(user.sexe!=request.data["sexe"]):
+                user.sexe=request.data["sexe"]
+                updated.append("sexe")
+        except Exception as e:
+            print("user sexe not found")
+        try:
+            if(user.email!=request.data["email"]):
+                user.email=request.data["email"]
+                updated.append("email")
+        except Exception as e:
+            print("user email not found")
+        try:
+            if(request.data["password"]!=""):
+                if(user.check_password(request.data["password"])):
+                    user.set_password(request.data["new_password"])
+                    updated.append("password")
+                else:
+                    return Response({"error":"old password is not correct"},status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            print("user password not found")
+        try:
+            if(user.username!=request.data["username"]):
+                user.username=request.data["username"]
+                updated.append("username")
+        except Exception as e:
+            print("user username not found")
+        try:
+            if(request.data["image"]):
+                path_to_image="\\"
+                for i in str(user.image):
+                    if(i=='/'):
+                        path_to_image+="\\"
+                    else :
+                        path_to_image+=i
+                try:
+                    os.remove(os.getcwd()+path_to_image)
+                except Exception as e:
+                    print("old image not found to be deleted",str(e))
+                user.image=request.data["image"]
+                updated.append("image")
+        except Exception as e:
+            print("user image not found  ",str(e))
+        if(updated==[]):
+            return Response({"detail":"no data to update"},status=status.HTTP_200_OK)
+        user.save(update_fields=updated)
+        return Response({"message":"profile updated successfully"},status=status.HTTP_200_OK)
