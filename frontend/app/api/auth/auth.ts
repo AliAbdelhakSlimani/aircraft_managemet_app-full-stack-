@@ -12,7 +12,7 @@ export interface RegisterFormData {
 export async function registerUser(formData: RegisterFormData) {
   const formDataToSend = new FormData()
   formDataToSend.append("username", formData.username)
-  formDataToSend.append("name", formData.firstName)
+  formDataToSend.append("first_name", formData.firstName)
   formDataToSend.append("last_name", formData.lastName)
   formDataToSend.append("email", formData.email)
   formDataToSend.append("password", formData.password)
@@ -26,13 +26,13 @@ export async function registerUser(formData: RegisterFormData) {
     method: "POST",
     body: formDataToSend,
   })
-
+  const data = await response.json()
   if (!response.ok) {
-    const errorData = await response.json()
-    throw new Error(errorData.detail || "Registration failed")
+    const message = typeof data === "object" ? JSON.stringify(data) : "Signup failed" // #If the error is an OBJECT  convert it to text.Otherwise  show Signup failed 
+    throw new Error(message)
   }
 
-  return await response.json()
+  return data
 }
 
 
@@ -42,7 +42,7 @@ export interface LoginFormData {
 }
 
 export async function loginUser(formData: LoginFormData) {
-  const response = await fetch("http://127.0.0.1:8000/api/login/", {
+  const response = await fetch("http://127.0.0.1:8000/api/token/", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

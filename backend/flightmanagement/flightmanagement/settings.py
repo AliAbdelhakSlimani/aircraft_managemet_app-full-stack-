@@ -76,6 +76,11 @@ AUTHENTICATION_BACKENDS = [
 #CORS_ALLOWED_ORIGINS = [
 #    "http://localhost:3000",  # your Next.js dev server
 #]#For production, replace localhost:3000 with your deployed Next.js domain (e.g., https://your-nextjs-app.com).
+CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000",
+    "http://172.20.128.1:3000"
+]
 CORS_ALLOW_ALL_ORIGINS = True
 ROOT_URLCONF = 'flightmanagement.urls'
 
