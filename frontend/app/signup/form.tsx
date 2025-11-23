@@ -5,8 +5,10 @@ import { Label } from "@/app/components/ui/label"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/app/components/ui/select"
 import { useState } from "react"
 import { registerUser } from "@/app/api/auth/auth"
+import { useRouter } from "next/navigation"
 
 export const Form = () => {
+  const router = useRouter()
   const [formData, setFormData] = useState({
     username: "", // Set default username
     firstName: "",
@@ -17,7 +19,8 @@ export const Form = () => {
     gender: "",
     image: null as File | null,
   })
-
+  const [success, setSuccess] = useState("")
+  const [errors, setErrors] = useState<{ [key: string]: string[] }>({})
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target
     setFormData((prev) => ({ ...prev, [id]: value }))
@@ -36,9 +39,23 @@ export const Form = () => {
   e.preventDefault() // prevent page refresh
   try {
     const result = await registerUser(formData)
+    // Si l'API retourne une erreur (status 400)
+      if (result && result.status === 400) {
+        setErrors(result) 
+        console.error("Signup failed:", result) 
+        return
+      }
     console.log("Signup successful:", result)
+    // Succès
+    setErrors({})
+      setSuccess("Account created successfully! Redirecting...")
+      setTimeout(() => {
+        router.push("/signin")
+      }, 1500)
+
   } catch (error) {
     console.error("Signup failed:", error)
+    setErrors({ general: [error instanceof Error ? error.message : "An unexpected error occurred."] })
   }
 }
 
@@ -50,36 +67,36 @@ export const Form = () => {
       <div className="flex space-x-4">
         <div className="flex flex-col w-1/2">
           <Label htmlFor="firstName">First Name</Label>
-          <Input id="firstName" type="text" placeholder="Aziz" value={formData.firstName} onChange={handleChange} />
+          <Input id="firstName" type="text" required placeholder="Aziz" value={formData.firstName} onChange={handleChange} />
         </div>
         <div className="flex flex-col w-1/2">
           <Label htmlFor="lastName">Last Name</Label>
-          <Input id="lastName" type="text" placeholder="Gannouni" value={formData.lastName} onChange={handleChange} />
+          <Input id="lastName" type="text" required placeholder="Gannouni" value={formData.lastName} onChange={handleChange} />
         </div>
       </div>
 
       {/* username */}
       <div className="flex flex-col">
         <Label htmlFor="username">Username</Label>
-        <Input id="username" type="text" placeholder="aziz123" value={formData.username} onChange={handleChange} />
+        <Input id="username" type="text" required placeholder="aziz123" value={formData.username} onChange={handleChange} />
       </div>
 
       {/* Email */}
       <div className="flex flex-col">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" placeholder="aziz@example.com" value={formData.email} onChange={handleChange} />
+        <Input id="email" type="email" required placeholder="aziz@example.com" value={formData.email} onChange={handleChange} />
       </div>
 
       {/* Password */}
       <div className="flex flex-col">
         <Label htmlFor="password">Password</Label>
-        <Input id="password" type="password" placeholder="••••••••" value={formData.password} onChange={handleChange} />
+        <Input id="password" type="password" required placeholder="••••••••" minLength={8} value={formData.password} onChange={handleChange} />
       </div>
 
       {/* Phone */}
       <div className="flex flex-col">
         <Label htmlFor="phone">Phone Number</Label>
-        <Input id="phone" type="tel" placeholder="+216 99 999 999" value={formData.phone} onChange={handleChange} />
+        <Input id="phone" type="tel" pattern="^\+?[0-9\s\-\(\)]{7,20}$" placeholder="+216 99 999 999" value={formData.phone} onChange={handleChange} />
       </div>
 
       {/* Gender */}
@@ -102,6 +119,14 @@ export const Form = () => {
         <Label htmlFor="image">Profile Image</Label>
         <Input id="image" type="file" accept="image/*" onChange={handleImageChange} />
       </div>
+      
+      {/* Error global */}
+      {errors.general && <p className="text-red-500 text-center">{errors.general[0]}</p>}
+
+
+      {/* Success */}
+      {success && <p className="text-green-600 text-center font-semibold">{success}</p>}
+
 
       {/* Submit */}
       <div className="pt-4">
