@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Client
+from .models import Client,FlightCrewMember
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer,TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken,AccessToken
 
@@ -48,3 +48,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'access': str(object_access),
             'refresh': str(object_refresh),
 }"""
+class flightcrewmemberSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=FlightCrewMember
+        fields='__all__'

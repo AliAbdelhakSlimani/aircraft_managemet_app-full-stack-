@@ -4,10 +4,11 @@ import jwt
 from rest_framework.decorators import api_view ,APIView,permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from .serializers import ClientSerializer
+from .serializers import ClientSerializer,flightcrewmemberSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import Client
+from .models import Client,Flight,FlightCrewMember,Aircraft,CrewMember
+from .enumerations import FlightStatus
 from rest_framework import status
 from datetime import datetime, timedelta
 from datetime import datetime, timedelta
@@ -18,6 +19,7 @@ from .serializers import CustomTokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import AccessToken,RefreshToken
 import os
 import base64
+import json
 #from django.contrib.auth import authenticate , login
 # Create your views here.
 
@@ -263,3 +265,50 @@ def modifier_profile(request):
             return Response({"detail":"no data to update"},status=status.HTTP_200_OK)
         user.save(update_fields=updated)
         return Response({"message":"profile updated successfully"},status=status.HTTP_200_OK)
+@api_view(["GET"])
+def Dashboard(request):
+    access_token=request.COOKIES.get("access_token")
+    if(access_token==None):
+        return Response({"error": "Access Token not found in cookies."}, status=status.HTTP_401_UNAUTHORIZED)
+    try :
+        access_token_data=AccessToken(access_token)
+        access_token_data.verify()
+    except TokenError as e:
+        return Response({"error":"Access Token is not valid"},status=status.HTTP_401_UNAUTHORIZED)
+    try:
+        #9aaed njib f scheduled flights ordered by departure time
+        flight_queryset=Flight.objects.filter(status=FlightStatus.SCHEDULED).order_by("departure_time").values()
+        flights_list=list(flight_queryset)
+        #tawa bsh nhot les info elli nheb aalehom
+        flight_list_reformed=[]
+        for flight in flights_list :
+            crew_members=[]
+            try:
+                flight_crew_member=FlightCrewMember.objects.all().filter(flight=flight["flight_number"])
+                flight_crew_member=list(flight_crew_member)
+                if(len(flight_crew_member)!=0):
+                    for flight_crewmember in flight_crew_member:
+                        flight_crewmemberSerializer_var=flightcrewmemberSerializer(flight_crewmember)
+                        data_flight_crewmember=flight_crewmemberSerializer_var.data
+                        #convert the crew member info to dict to be accessed by ncin
+                        crew_member=CrewMember.objects.values("nom","prenom","role").filter(ncin=data_flight_crewmember["crew_member"])
+                        crew_member=list(crew_member)
+                        crew_members.append({
+                            "nom":crew_member[0]["nom"],
+                            "prenom":crew_member[0]["prenom"],
+                            "role":crew_member[0]["role"],
+                        })
+                else:
+                    crew_members.append("no flight crew member found for this flight")
+                aircraft_max_places_max_cargo=Aircraft.objects.values("max_passengers","max_cargo_wieght").filter(pk=flight["aircraft_id"])
+            except Exception as e:
+                print("no flight_crew_member found for this flight",str(e))
+            flight["crew_members"]=crew_members
+            flight["max_passengers"]=aircraft_max_places_max_cargo[0]["max_passengers"] if aircraft_max_places_max_cargo else None
+            flight["max_cargo_wieght"]=aircraft_max_places_max_cargo[0]["max_cargo_wieght"] if aircraft_max_places_max_cargo else None
+            del flight["aircraft_id"]
+            flight_list_reformed.append(flight)
+        return Response({"scheduled_flights":flight_list_reformed},status=status.HTTP_200_OK)
+    except Exception as e:
+        return Response({"error":"server error","detail":str(e)},status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    #naamel el classe de crewmember flight nwalli njib el les info de flight mel id elli f crewmember flight et kifkif fel crew member w naabeha wahdi e liste des dict et chaque dict howa les info mtte el flight plus info mtee el crewmember et nzid nzid el champ kaddeh feha total men el aircraft 

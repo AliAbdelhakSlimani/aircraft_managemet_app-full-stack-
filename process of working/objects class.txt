@@ -1,0 +1,14 @@
+objects class is one of the orm classes that provides methods like :
+	methods that returns a queryset :
+
+		all()
+
+			purpose	: to query all data from a specefic model
+			 	
+		order_by(fields):
+	
+			purpose : to query data ordered-by those fields
+			attributes : fields is a string of field names each one that u wanna the order be descended by this field you just 				write - just before the desired field
+		values(fields) / values_list(fields,flat=Flase,named=False)
+			purpose : to return a query set of dictionnairies
+sources : all of the querysets methods existed here and there is another methods :https://docs.djangoproject.com/en/5.2/ref/models/querysets
