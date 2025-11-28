@@ -5,6 +5,7 @@ import { Button } from "@/app/components/ui/button"
 import { Input } from "@/app/components/ui/input"
 import { Label } from "@/app/components/ui/label"
 import { useRouter } from "next/navigation"
+import { apiFetch } from "../lib/apiFetch"; 
 
 export const SigninForm = () => {
   const router = useRouter()
@@ -22,38 +23,29 @@ export const SigninForm = () => {
   }
 
   const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
-    setSuccess("")
+  e.preventDefault();
+  setError("");
+  setSuccess("");
 
-    try {
-      const response = await fetch("http://localhost:8000/api/token/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include", // IMPORTANT — saves cookies
-        body: JSON.stringify(formData),
-      })
+  try {
+    const response = await apiFetch("/api/token/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formData),
+    });
 
-      const data = await response.json()
+    // apiFetch already throws on !ok, so if here, it's success
+    setSuccess("Login successful!");
 
-      if (!response.ok) {
-        setError(data.detail || "Invalid email or password.")
-        return
-      }
-
-      // Success
-      setSuccess("Login successful!")
-
-      setTimeout(() => {
-        router.push("/")
-      }, 1000)
-
-    } catch (err) {
-      setError("Network error. Please try again later.")
-    }
+    setTimeout(() => {
+      router.push("/profile");
+    }, 1000);
+  } catch (err: any) {
+    setError(err.message || "Invalid email or password.");
   }
+}
 
   return (
     <form

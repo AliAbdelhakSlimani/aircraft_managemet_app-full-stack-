@@ -79,8 +79,9 @@ AUTHENTICATION_BACKENDS = [
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
-    "http://172.20.128.1:3000"
+    "http://172.19.160.1:3000"
 ]
+SESSION_COOKIE_SECURE = False
 CORS_ALLOW_ALL_ORIGINS = True
 ROOT_URLCONF = 'flightmanagement.urls'
 
