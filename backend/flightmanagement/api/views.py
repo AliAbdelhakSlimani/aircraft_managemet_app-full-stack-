@@ -312,3 +312,21 @@ def Dashboard(request):
     except Exception as e:
         return Response({"error":"server error","detail":str(e)},status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     #naamel el classe de crewmember flight nwalli njib el les info de flight mel id elli f crewmember flight et kifkif fel crew member w naabeha wahdi e liste des dict et chaque dict howa les info mtte el flight plus info mtee el crewmember et nzid nzid el champ kaddeh feha total men el aircraft 
+@api_view(["POST"])
+def deconnexion(request):
+    refresh_token=request.COOKIES.get("refresh_token")
+    if(refresh_token==None):
+        return Response({"error": "Refresh Token not found in cookies."}, status=status.HTTP_401_UNAUTHORIZED)
+    try :
+        refresh_token_data = RefreshToken(refresh_token)
+        refresh_token_data.verify()
+    except Exception as e:
+        return Response({"error": "Refresh Token is not valid.","detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
+    try :
+        refresh_token_data.blacklist()
+    except TokenError as e:
+        return Response({"error": "Refresh Token is already blacklisted.","detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
+    responsevar=Response({"message":"logout successful"},status=status.HTTP_200_OK)
+    responsevar.delete_cookie("access_token")
+    responsevar.delete_cookie("refresh_token")
+    return responsevar

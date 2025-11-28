@@ -1,6 +1,6 @@
 from .models import Client
 from django.urls import path
-from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomTokenRefreshView,profile,modifier_profile,Dashboard
+from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomTokenRefreshView,profile,modifier_profile,Dashboard,deconnexion
 
 urlpatterns = [
     path("ajouter_user/" , add_a_user),
@@ -10,4 +10,5 @@ urlpatterns = [
     path("profile/",profile),
     path("modifier_user/",modifier_profile),
     path("dashboard/",Dashboard),
+    path("deconnexion/",deconnexion),
 ]
