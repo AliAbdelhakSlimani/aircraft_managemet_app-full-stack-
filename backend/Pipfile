@@ -5,10 +5,10 @@ name = "pypi"
 
 [packages]
 django-allauth = "*"
-django-cors-headers = "*"
 requests = "*"
 cryptography = "*"
 django = "*"
+django-cors-headers = "*"
 
 [dev-packages]
 
