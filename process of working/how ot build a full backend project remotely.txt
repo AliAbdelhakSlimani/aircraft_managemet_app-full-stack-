@@ -1,0 +1,3 @@
+using the appwrite site
+sign up and signin
+create project->name->depoyment location and then search by yourself
