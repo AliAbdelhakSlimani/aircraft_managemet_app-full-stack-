@@ -45,7 +45,20 @@ export default function Profile() {
   if (loading) return <p>Chargement...</p>;
   if (!user) return <p>Non authentifié</p>;
 
+  const handleLogout = async () => {
+  try {
+    await apiFetch("/api/deconnexion/", { method: "POST" });
+    router.push("/signin");
+  } catch (err) {
+    console.error("Logout failed");
+  }
+};
+
   return (
+    <div>
+    <div className="absolute top-6 left-6">
+    <Button onClick={handleLogout}>Déconnexion</Button>
+    </div>
     <div className="max-w-lg mx-auto p-4 bg-white shadow rounded">
       <h1 className="text-2xl font-bold mb-4">Mon Profil</h1>
 
@@ -64,6 +77,11 @@ export default function Profile() {
       <p><strong>Numéro de téléphone :</strong> {user.phone_number}</p>
       {user.sexe && <p><strong>Sexe :</strong> {user.sexe}</p>}
       <Button onClick={() => router.push("/edit-profile")}>Modifier Profil</Button>
+      {/* Bouton pour accéder au Dashboard */}
+      <Button onClick={() => router.push("/dashboard")} className="mt-6 w-full">
+        Accéder au Tableau de Bord
+      </Button>
+    </div>
     </div>
     
   );

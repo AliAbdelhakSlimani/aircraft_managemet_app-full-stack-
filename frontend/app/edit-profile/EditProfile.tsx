@@ -7,6 +7,7 @@ import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/app/components/ui/select";
+//import { div } from "framer-motion/client";
 
 type User = {
   id?: number;
@@ -67,6 +68,15 @@ export const EditProfile= () =>  {
 
     fetchProfile();
   }, []);
+
+  const handleLogout = async () => {
+  try {
+    await apiFetch("/api/deconnexion/", { method: "POST" });
+    router.push("/signin");
+  } catch (err) {
+    console.error("Logout failed");
+  }
+};
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -131,7 +141,13 @@ export const EditProfile= () =>  {
   if (loading) return <p>Chargement...</p>;
   if (!user) return <p>Non authentifié</p>;
 
+
+  
   return (
+    <div>
+    <div className="absolute top-6 left-6">
+    <Button onClick={handleLogout}>Déconnexion</Button>
+    </div>
     <form onSubmit={onSubmit} className="space-y-6 w-[400px] bg-white shadow-lg rounded-xl p-6 border mx-auto">
       <h2 className="text-2xl font-semibold text-center mb-4">Modifier Profil</h2>
 
@@ -216,5 +232,6 @@ export const EditProfile= () =>  {
         </Button>
       </div>
     </form>
+    </div>
   );
 }
