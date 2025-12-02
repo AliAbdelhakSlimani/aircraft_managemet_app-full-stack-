@@ -1,6 +1,6 @@
 from .models import Client
 from django.urls import path
-from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomTokenRefreshView,profile,modifier_profile,Dashboard,deconnexion
+from .views import add_a_user, LoginAPIView,CustomTokenObtainPairView,CustomTokenRefreshView,profile,modifier_profile,Dashboard,deconnexion, ImportFullDatasetView
 
 urlpatterns = [
     path("ajouter_user/" , add_a_user),
@@ -11,4 +11,5 @@ urlpatterns = [
     path("modifier_user/",modifier_profile),
     path("dashboard/",Dashboard),
     path("deconnexion/",deconnexion),
+    path('import-full/', ImportFullDatasetView.as_view(), name='import-full'),
 ]

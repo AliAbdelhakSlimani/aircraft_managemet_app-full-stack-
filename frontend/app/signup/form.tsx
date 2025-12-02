@@ -46,6 +46,13 @@ export const Form = () => {
         return
       }
     console.log("Signup successful:", result)
+    // Notification système (seulement en Electron)
+      if (window.electronAPI) {
+        await window.electronAPI.showNotification({
+          title: "Inscription réussie",
+          body: `Bienvenue ${formData.username} !`,
+        });
+      }
     // Succès
     setErrors({})
       setSuccess("Account created successfully! Redirecting...")

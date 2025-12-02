@@ -7,8 +7,8 @@ from rest_framework.response import Response
 from .serializers import ClientSerializer,flightcrewmemberSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import Client,Flight,FlightCrewMember,Aircraft,CrewMember
-from .enumerations import FlightStatus
+from .models import Certification, Client,Flight,FlightCrewMember,Aircraft,CrewMember, certificationCrewMember
+from .enumerations import FlightStatus, role, type_of_aircraft
 from rest_framework import status
 from datetime import datetime, timedelta
 from datetime import datetime, timedelta
@@ -20,6 +20,10 @@ from rest_framework_simplejwt.tokens import AccessToken,RefreshToken
 import os
 import base64
 import json
+import csv
+from io import StringIO
+from django.db import transaction
+from rest_framework.permissions import IsAuthenticated
 #from django.contrib.auth import authenticate , login
 # Create your views here.
 
@@ -330,3 +334,167 @@ def deconnexion(request):
     responsevar.delete_cookie("access_token")
     responsevar.delete_cookie("refresh_token")
     return responsevar
+
+class ImportFullDatasetView(APIView):
+
+    @transaction.atomic
+    def post(self, request):
+        # --- Auth manuelle ---
+        access_token = request.COOKIES.get("access_token")
+        if not access_token:
+            return Response({"error": "Token manquant"}, status=401)
+        try:
+            token = AccessToken(access_token)
+            request.user = Client.objects.get(id=token['user_id'])
+        except Exception:
+            return Response({"error": "Token invalide"}, status=401)
+
+        csv_content = request.data.get("content")
+        if not csv_content:
+            return Response({"error": "Pas de contenu"}, status=400)
+
+        sections = self._split_into_sections(csv_content)
+        print("SECTIONS DÉTECTÉES :", [k.split(',')[0] for k in sections.keys()])
+
+        report = {
+            "aircraft": 0, "crew": 0, "certifications": 0,
+            "flights": 0, "assignments": 0, "crew_certs": 0,
+            "errors": []
+        }
+
+        # ==== 1. AIRCRAFT ====
+        header1 = "aircraft_type,manufacturer,max_passengers,max_cargo_wieght,fuel_capacity,max_speed,status,last_maintenance_date,next_maintenance_date"
+        for row in sections.get(header1, []):
+            try:
+                Aircraft.objects.create(
+                    aircraft_type=row["aircraft_type"],
+                    manufacturer=row["manufacturer"],
+                    max_passengers=int(row["max_passengers"]),
+                    max_cargo_wieght=float(row["max_cargo_wieght"]),
+                    fuel_capacity=float(row["fuel_capacity"]),
+                    max_speed=int(row["max_speed"]),
+                    status=row["status"],
+                    last_maintenance_date=row["last_maintenance_date"],
+                    next_maintenance_date=row["next_maintenance_date"],
+                )
+                report["aircraft"] += 1
+            except Exception as e:
+                report["errors"].append(f"Aircraft: {str(e)}")
+
+        # ==== 2. CREW ====
+        header2 = "ncin,nom,prenom,role,hire_date,total_flight_hours,phone_number,emergency_phone,is_active"
+        crew_map = {}
+        for row in sections.get(header2, []):
+            try:
+                crew = CrewMember.objects.create(
+                    ncin=row["ncin"],
+                    nom=row["nom"],
+                    prenom=row["prenom"],
+                    role=row["role"],
+                    hire_date=row["hire_date"] or None,
+                    total_flight_hours=int(row.get("total_flight_hours", 0)),
+                    phone_number=row["phone_number"],
+                    emergency_phone=row["emergency_phone"],
+                    is_active=row.get("is_active", "true").lower() == "true"
+                )
+                crew_map[row["ncin"]] = crew
+                report["crew"] += 1
+            except Exception as e:
+                report["errors"].append(f"Crew {row['ncin']}: {str(e)}")
+
+        # ==== 3. CERTIFICATIONS ====
+        header3 = "name,issuing_authority,validity_start_date,validity_end_date"
+        cert_map = {}
+        for row in sections.get(header3, []):
+            try:
+                cert = Certification.objects.create(
+                    name=row["name"],
+                    issuing_authority=row["issuing_authority"],
+                    valid_from=row["validity_start_date"],
+                    valid_until=row["validity_end_date"],
+                )
+                cert_map[row["name"]] = cert
+                report["certifications"] += 1
+            except Exception as e:
+                report["errors"].append(f"Cert {row['name']}: {str(e)}")
+
+        # ==== 4. FLIGHTS ====
+        header4 = "flight_number,departure_airport,arrival_airport,departure_time,arrival_time,duration_hours,distance_km,altitude_max,status,aircraft_type"
+        flight_map = {}
+        aircraft_map = {a.aircraft_type: a for a in Aircraft.objects.all()}
+        for row in sections.get(header4, []):
+            try:
+                flight = Flight.objects.create(
+                    flight_number=row["flight_number"],
+                    departure_airport=row["departure_airport"],
+                    arrival_airport=row["arrival_airport"],
+                    departure_time=row["departure_time"],
+                    arrival_time=row["arrival_time"],
+                    duration_hours=float(row["duration_hours"]),
+                    distance_km=int(row["distance_km"]),
+                    altitude_max=int(row.get("altitude_max", 0)),
+                    status=row["status"],
+                    aircraft=aircraft_map.get(row["aircraft_type"])
+                )
+                flight_map[row["flight_number"]] = flight
+                report["flights"] += 1
+            except Exception as e:
+                report["errors"].append(f"Flight {row['flight_number']}: {str(e)}")
+
+        # ==== 5. ASSIGNMENTS ====
+        header5 = "flight_number,crew_ncin,role"
+        for row in sections.get(header5, []):
+            try:
+                FlightCrewMember.objects.create(
+                    flight=flight_map[row["flight_number"]],
+                    crew_member=crew_map[row["crew_ncin"]],
+                    role=row["role"]
+                )
+                report["assignments"] += 1
+            except Exception as e:
+                report["errors"].append(f"Assign {row['flight_number']}-{row['crew_ncin']}: {str(e)}")
+
+        # ==== 6. CREW CERTIFS ====
+        header6 = "crew_ncin,name"
+        for row in sections.get(header6, []):
+            try:
+                certificationCrewMember.objects.create(
+                    crew_member=crew_map[row["crew_ncin"]],
+                    certification=cert_map[row["name"]]
+                )
+                report["crew_certs"] += 1
+            except Exception as e:
+                report["errors"].append(f"Cert crew {row['crew_ncin']}: {str(e)}")
+
+        return Response({
+            "success": len(report["errors"]) == 0,
+            "message": "Import terminé !",
+            "details": report
+        }, status=201)
+
+    def _split_into_sections(self, content):
+        sections = {}
+        current_header = None
+        current_lines = []
+
+        for line in content.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                if current_header and current_lines:
+                    reader = csv.DictReader(current_lines)
+                    sections[current_header] = list(reader)
+                current_lines = []
+                current_header = None
+                continue
+
+            if ',' in line and current_header is None:
+                current_header = line
+                current_lines = [line]
+            elif current_header:
+                current_lines.append(line)
+
+        if current_header and current_lines:
+            reader = csv.DictReader(current_lines)
+            sections[current_header] = list(reader)
+
+        return sections

@@ -54,7 +54,7 @@ SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS':True, # ligne hedha noksed bih annou waket naayet ll token/refresh w token refresh taayetlill classe el predefinie trajaali l token access jdid w token refresh jdid
     'BLACKLIST_AFTER_ROTATION': True,
     'ALGORITHM': 'HS256',
-    'SIGNING_KEY': SECRET_KEY,  # kif a secret key elli aandi ye sayf ye bhim
+    'SIGNING_KEY': SECRET_KEY,  
     'AUTH_HEADER_TYPES': ('Bearer',),  # lahne ye sayf bsh tabeethli e token sous cette format "Authorization: Bearer <token>"
 }
 MIDDLEWARE = [

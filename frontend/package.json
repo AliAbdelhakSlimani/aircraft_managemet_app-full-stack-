@@ -1,12 +1,18 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "main": "main.js",
+  "name": "airmanager-pro",
+  "version": "1.0.0",
   "private": true,
+  "description": "AirManager Pro - Gestion professionnelle des vols",
+  "author": "LABIDI",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "electron-dev": "concurrently \"next dev\" \"wait-on http://localhost:3000 && electron .\"",
+    "electron-start": "npm run build && concurrently \"next start\" \"wait-on http://localhost:3000 && electron .\"",
+    "pack": "npm run build && electron-builder --win portable",
+    "dist": "npm run build && electron-builder --win portable --publish never"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.7",
@@ -17,7 +23,6 @@
     "framer-motion": "^12.23.24",
     "lucide-react": "^0.548.0",
     "next": "16.0.0",
-    "postcss": "^8.5.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "tailwind-merge": "^3.3.1",
@@ -28,9 +33,59 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^39.2.4",
+    "electron-builder": "^26.0.12",
+    "electronmon": "^2.0.4",
     "eslint": "^9",
     "eslint-config-next": "16.0.0",
+    "postcss": "^8.5.6",
     "tailwindcss": "^4.1.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wait-on": "^9.0.3"
+  },
+  "build": {
+    "appId": "com.airmanager.pro",
+    "productName": "AirManager Pro",
+    "copyright": "© 2025 AirManager Pro",
+    "directories": {
+      "buildResources": "public",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "resources/**/*",
+      "public/icon.ico",
+      ".next/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/",
+        "to": "resources/",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "portable": {
+      "artifactName": "AirManager_Pro_${version}_Portable.exe"
+    },
+    "asar": false
   }
 }

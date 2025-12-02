@@ -125,6 +125,13 @@ export const EditProfile= () =>  {
         body: payload,
       });
       setSuccess("Profile updated successfully!");
+      // Nouveau : Notification si en mode Electron
+    if (window.electronAPI) {
+      await window.electronAPI.showNotification({
+        title: "Profil Mis à Jour",
+        body: "Vos modifications ont été enregistrées avec succès !",
+      });
+    }
       setTimeout(() => {
         router.push("/profile");
       }, 1500);
@@ -137,6 +144,7 @@ export const EditProfile= () =>  {
   const handleCancel = () => {
     router.push("/profile");
   };
+  
 
   if (loading) return <p>Chargement...</p>;
   if (!user) return <p>Non authentifié</p>;

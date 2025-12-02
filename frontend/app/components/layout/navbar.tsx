@@ -7,7 +7,7 @@ export default function Navbar() {
     <nav className="w-full bg-white shadow-sm fixed top-0 left-0 z-50">
       <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
         <Link href="/" className="text-2xl font-bold text-blue-600">
-          ✈️ AirFleet Manager
+          ✈️ AirManager Pro
         </Link>
         <div className="space-x-4">
           <Link href="/signin">

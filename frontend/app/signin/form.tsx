@@ -5,7 +5,7 @@ import { Button } from "@/app/components/ui/button"
 import { Input } from "@/app/components/ui/input"
 import { Label } from "@/app/components/ui/label"
 import { useRouter } from "next/navigation"
-import { apiFetch } from "../lib/apiFetch"; 
+import { apiFetch } from "../lib/apiFetch"
 
 export const SigninForm = () => {
   const router = useRouter()
@@ -23,29 +23,36 @@ export const SigninForm = () => {
   }
 
   const onSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setError("");
-  setSuccess("");
+    e.preventDefault();
+    setError("");
+    setSuccess("");
 
-  try {
-    const response = await apiFetch("/api/token/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+    try {
+      const response = await apiFetch("/api/token/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
-    // apiFetch already throws on !ok, so if here, it's success
-    setSuccess("Login successful!");
+      setSuccess("Connexion réussie !");
 
-    setTimeout(() => {
-      router.push("/profile");
-    }, 1000);
-  } catch (err: any) {
-    setError(err.message || "Invalid email or password.");
+      // Notification système (seulement en Electron)
+      if (window.electronAPI) {
+        await window.electronAPI.showNotification({
+          title: "Connexion réussie",
+          body: `Bienvenue ${formData.email} !`,
+        });
+      }
+
+      setTimeout(() => {
+        router.push("/profile");
+      }, 1200);
+    } catch (err: any) {
+      setError(err.message || "Email ou mot de passe incorrect.");
+    }
   }
-}
 
   return (
     <form
@@ -54,17 +61,9 @@ export const SigninForm = () => {
     >
       <h2 className="text-2xl font-semibold text-center mb-4">Sign In</h2>
 
-      {/* Success message */}
-      {success && (
-        <p className="text-green-600 text-center">{success}</p>
-      )}
+      {success && <p className="text-green-600 text-center">{success}</p>}
+      {error && <p className="text-red-600 text-center">{error}</p>}
 
-      {/* Error message */}
-      {error && (
-        <p className="text-red-600 text-center">{error}</p>
-      )}
-
-      {/* Email */}
       <div className="flex flex-col">
         <Label htmlFor="email">Email</Label>
         <Input
@@ -77,7 +76,6 @@ export const SigninForm = () => {
         />
       </div>
 
-      {/* Password */}
       <div className="flex flex-col">
         <Label htmlFor="password">Password</Label>
         <Input
@@ -90,14 +88,12 @@ export const SigninForm = () => {
         />
       </div>
 
-      {/* Submit button */}
       <div className="pt-4">
         <Button type="submit" className="w-full">
           Sign In
         </Button>
       </div>
 
-      {/* Sign up link */}
       <p className="text-sm text-center text-gray-600">
         Don’t have an account?{" "}
         <a href="/signup" className="text-blue-600 hover:underline">
