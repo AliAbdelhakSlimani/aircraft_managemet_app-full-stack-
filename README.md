@@ -30,7 +30,7 @@ The system integrates multiple features such as aircraft tracking, crew manageme
 
 | Layer | Technology |
 |-------|-------------|
-| *Frontend* | Next.js (React) |
+| *Frontend* | Next.js (React) Mobile(React native) Desktop(Electron) |
 | *Backend* | Django, Django REST Framework |
 | *Database* | SQLite (development) / PostgreSQL (production ready) |
 | *Deployment* | Docker |
