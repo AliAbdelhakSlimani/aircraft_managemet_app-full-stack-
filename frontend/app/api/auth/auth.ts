@@ -60,4 +60,3 @@ export async function loginUser(formData: LoginFormData) {
 
   return await response.json()
 }
-

@@ -24,7 +24,7 @@ SECRET_KEY = 'django-insecure-_7&7qc4gj-!wcbtv))^i4qopgm4gdg$+jmqa5@v6+t#&o@cn$q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-#ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -80,8 +80,12 @@ CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://172.19.160.1:3000"
+    "http://192.168.100.4:3000",
+    "capacitor://localhost",
+    "http://10.0.2.2:3000",
 ]
 SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
 CORS_ALLOW_ALL_ORIGINS = True
 ROOT_URLCONF = 'flightmanagement.urls'
 
